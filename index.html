@@ -1,0 +1,993 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Intelligence Dashboards</title>
+    <style>
+        /*
+        * CSS Styles for Business Intelligence Dashboards
+        * Designed for a clean, professional, and data-centric wireframe style.
+        *
+        * DevOps/UI Team Notes:
+        * - Uses CSS variables for color palette for easy modification.
+        * - Fully responsive layout using flexbox and media queries.
+        * - Placeholder styles for charts and data visualizations.
+        * - Semantic HTML structure for accessibility.
+        * - No external frameworks or libraries are used.
+        *
+        * Functionality Requirements:
+        * - Base styles for header, navigation, main content, and footer.
+        * - Card-style layout for KPIs.
+        * - Table styling for CRM-like interaction log, designed to be scrollable on smaller screens.
+        * - Responsive hamburger menu for mobile navigation.
+        */
+
+        :root {
+            --color-primary-dark: #1A3A5A; /* Deep Blue */
+            --color-primary-light: #2c5a85; /* Lighter Blue for hover */
+            --color-background-light: #F0F2F5; /* Cool Gray */
+            --color-text-dark: #333;
+            --color-text-light: #fff;
+            --color-border: #ddd;
+            --color-accent-positive: #28A745; /* Green */
+            --color-accent-warning: #FFC107; /* Yellow */
+            --color-accent-critical: #DC3545; /* Red */
+        }
+
+        /* Base Styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: sans-serif; /* Simulating Inter or Lato */
+            line-height: 1.6;
+            color: var(--color-text-dark);
+            background-color: var(--color-background-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+            width: 100%;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--color-primary-dark);
+            color: var(--color-text-light);
+            padding: 1rem 0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap; /* Allow wrapping on small screens */
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-right: 1rem;
+        }
+
+        .main-nav {
+            flex-grow: 1; /* Allow navigation to take available space */
+            display: flex;
+            justify-content: center; /* Center nav links */
+        }
+
+        .main-nav ul {
+            list-style: none;
+            display: flex;
+            gap: 1.5rem;
+            padding: 0;
+            margin: 0;
+        }
+
+        .main-nav a {
+            color: var(--color-text-light);
+            text-decoration: none;
+            padding: 0.5rem 0;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+
+        .main-nav a:hover,
+        .main-nav a.active {
+            color: var(--color-accent-warning); /* Highlight active/hover */
+        }
+
+        .main-nav a.active::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 2px;
+            background-color: var(--color-accent-warning);
+        }
+
+        .user-profile {
+            margin-left: 1rem;
+            white-space: nowrap; /* Prevent wrapping */
+        }
+
+        .placeholder {
+            font-style: italic;
+            opacity: 0.7;
+            font-size: 0.8em;
+        }
+
+        /* Hamburger Menu */
+        .hamburger-menu {
+            display: none; /* Hidden by default on desktop */
+            background: none;
+            border: none;
+            color: var(--color-text-light);
+            font-size: 2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+
+        /* Main Content Area */
+        main {
+            flex-grow: 1; /* Allows main content to fill remaining space */
+            padding: 1.5rem 1rem;
+        }
+
+        .dashboard-page {
+            display: none; /* Hidden by default, JavaScript manages visibility */
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .dashboard-page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            color: var(--color-primary-dark);
+            margin-bottom: 1.5rem;
+            font-size: 2rem;
+            border-bottom: 2px solid var(--color-border);
+            padding-bottom: 0.5rem;
+        }
+
+        h2 {
+            color: var(--color-primary-dark);
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        /* KPI Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-card {
+            background-color: #fff;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .kpi-card h3 {
+            font-size: 1.1rem;
+            color: var(--color-primary-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .kpi-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: var(--color-primary-dark);
+        }
+
+        .kpi-trend {
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.3rem;
+        }
+
+        .kpi-trend.positive { color: var(--color-accent-positive); }
+        .kpi-trend.negative { color: var(--color-accent-critical); }
+        .kpi-trend.neutral { color: var(--color-accent-warning); }
+
+        /* Chart Placeholders */
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-placeholder {
+            background-color: #fff;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            min-height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            color: #888;
+            font-style: italic;
+        }
+
+        .chart-placeholder::before {
+            content: "Chart Area";
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Date Range Filter & Export */
+        .controls-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            align-items: center;
+        }
+
+        .controls-row label {
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .controls-row input[type="date"],
+        .controls-row select {
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--color-border);
+            border-radius: 5px;
+            font-size: 1rem;
+            background-color: #fff;
+        }
+
+        .btn {
+            background-color: var(--color-primary-dark);
+            color: var(--color-text-light);
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn:hover {
+            background-color: var(--color-primary-light);
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        /* CRM Table */
+        .crm-table-container {
+            overflow-x: auto; /* Make table scrollable on small screens */
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            padding: 1rem;
+        }
+
+        .crm-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            min-width: 800px; /* Ensure table doesn't get too narrow */
+        }
+
+        .crm-table th, .crm-table td {
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .crm-table th {
+            background-color: var(--color-background-light);
+            font-weight: bold;
+            color: var(--color-primary-dark);
+            position: sticky; /* Sticky header for horizontal scroll */
+            top: 0;
+            z-index: 1;
+        }
+
+        .crm-table tbody tr:hover {
+            background-color: #f8f8f8;
+            cursor: pointer;
+        }
+
+        .crm-table .sentiment-positive { color: var(--color-accent-positive); font-weight: bold; }
+        .crm-table .sentiment-neutral { color: var(--color-accent-warning); font-weight: bold; }
+        .crm-table .sentiment-negative { color: var(--color-accent-critical); font-weight: bold; }
+
+        .crm-table .outcome-confirmed,
+        .crm-table .outcome-placed,
+        .crm-table .outcome-resolved {
+            color: var(--color-accent-positive);
+            font-weight: bold;
+        }
+
+        .crm-table .outcome-cancelled,
+        .crm-table .outcome-escalated {
+            color: var(--color-accent-critical);
+            font-weight: bold;
+        }
+
+        .crm-table .outcome-inquiry {
+            color: var(--color-primary-dark);
+        }
+
+        /* Call Detail Page */
+        #call-detail-page {
+            background-color: #fff;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        #call-detail-page h2 {
+            margin-top: 0;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--color-border);
+            padding-bottom: 0.5rem;
+        }
+
+        #call-detail-page .detail-item {
+            margin-bottom: 1rem;
+        }
+
+        #call-detail-page .detail-item strong {
+            display: inline-block;
+            min-width: 120px;
+            color: var(--color-primary-dark);
+        }
+
+        #call-detail-page .transcript {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background-color: var(--color-background-light);
+            border-radius: 5px;
+            border: 1px dashed var(--color-border);
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--color-primary-dark);
+            color: var(--color-text-light);
+            padding: 1.5rem 0;
+            text-align: center;
+            margin-top: auto; /* Push footer to the bottom */
+        }
+
+        footer .footer-nav a {
+            color: var(--color-text-light);
+            text-decoration: none;
+            margin: 0 0.5rem;
+            transition: color 0.3s ease;
+        }
+
+        footer .footer-nav a:hover {
+            color: var(--color-accent-warning);
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            header .container {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .logo {
+                margin-bottom: 1rem;
+            }
+
+            .main-nav {
+                width: 100%;
+                justify-content: flex-end; /* Push hamburger to right */
+                position: relative;
+            }
+
+            .hamburger-menu {
+                display: block;
+                position: absolute;
+                top: 0;
+                right: 0;
+            }
+
+            .main-nav ul {
+                flex-direction: column;
+                width: 100%;
+                background-color: var(--color-primary-dark);
+                position: absolute;
+                top: 100%; /* Below the header */
+                left: 0;
+                padding: 1rem 0;
+                border-top: 1px solid rgba(255,255,255,0.1);
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+                display: none; /* Hidden by default */
+                z-index: 100;
+            }
+
+            .main-nav ul.show {
+                display: flex;
+            }
+
+            .main-nav ul li {
+                text-align: center;
+            }
+
+            .main-nav ul li a {
+                display: block;
+                padding: 0.75rem 1rem;
+                border-bottom: 1px solid rgba(255,255,255,0.05);
+            }
+
+            .main-nav ul li:last-child a {
+                border-bottom: none;
+            }
+
+            .main-nav a.active::after {
+                height: 0; /* Hide active indicator for mobile, maybe change to background */
+            }
+
+            .main-nav a.active {
+                background-color: var(--color-primary-light);
+            }
+
+            .user-profile {
+                width: 100%;
+                text-align: right;
+                margin-top: 1rem;
+                font-size: 0.9rem;
+            }
+
+            .kpi-grid {
+                grid-template-columns: 1fr; /* Stack KPIs vertically */
+            }
+
+            .chart-grid {
+                grid-template-columns: 1fr; /* Stack charts vertically */
+            }
+
+            .controls-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .controls-row label,
+            .controls-row input,
+            .controls-row select,
+            .controls-row .btn {
+                width: 100%;
+            }
+
+            .crm-table-container {
+                padding: 0.5rem;
+            }
+            .crm-table {
+                min-width: 600px; /* Still keep a min-width for table readability */
+            }
+
+            #call-detail-page .detail-item strong {
+                display: block;
+                margin-bottom: 0.2rem;
+                min-width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!--
+    * Header Component
+    *
+    * DevOps/UI Team Notes:
+    * - Persistent navigation bar visible across all "pages".
+    * - Logo and user profile placeholders.
+    * - Includes a hamburger menu for mobile responsiveness.
+    *
+    * Functionality Requirements:
+    * - Logo and Project Name display.
+    * - Navigation links to switch between Hotel and Pizza dashboards.
+    * - User profile section.
+    * - Hamburger menu icon for mobile (toggles nav links visibility via JS).
+    -->
+    <header>
+        <div class="container">
+            <div class="logo">Business Intelligence Dashboards</div>
+            <nav class="main-nav">
+                <button class="hamburger-menu" aria-label="Toggle navigation">&#9776;</button>
+                <ul class="nav-links">
+                    <li><a href="#hotel" data-page="hotel" class="active">Hotel Dashboard</a></li>
+                    <li><a href="#pizza" data-page="pizza">Pizza Dashboard</a></li>
+                </ul>
+            </nav>
+            <div class="user-profile">User Name <span class="placeholder">(Not Provided)</span></div>
+        </div>
+    </header>
+
+    <!--
+    * Main Content Area
+    * This section acts as a container for all simulated "pages".
+    * JavaScript will manage which 'dashboard-page' section is visible.
+    -->
+    <main class="container">
+        <!--
+        * Hotel Dashboard Page
+        *
+        * DevOps/UI Team Notes:
+        * - Displays key metrics (KPIs) relevant to hotel operations.
+        * - Placeholder sections for various data visualizations (charts).
+        * - Includes a CRM-like table for voice agent interaction logs.
+        * - Uses grid layouts for KPIs and charts for responsive design.
+        *
+        * Functionality Requirements:
+        * - Display Booking Conversion Rate, Average Call Duration, Customer Sentiment Analysis, Common Inquiries, Upsell Success Rate.
+        * - Placeholder charts for trends and distributions.
+        * - Date range filter (UI only).
+        * - Export button (UI only).
+        * - Detailed Voice Agent Interaction Log table: Sortable, filterable (UI indication), clickable rows to view `call-detail`.
+        -->
+        <section id="hotel-dashboard-page" class="dashboard-page active">
+            <h1>Hotel Voice Agent Dashboard</h1>
+
+            <div class="controls-row">
+                <label for="hotel-start-date">Date Range:</label>
+                <input type="date" id="hotel-start-date" value="2023-11-01">
+                <input type="date" id="hotel-end-date" value="2023-11-30">
+                <button class="btn">Apply Filter</button>
+                <button class="btn btn-secondary">Export Data</button>
+            </div>
+
+            <h2>Key Performance Indicators</h2>
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <h3>Booking Conversion Rate</h3>
+                    <div class="kpi-value">72.5%</div>
+                    <div class="kpi-trend positive">▲ 5.2% (vs. last month)</div>
+                </div>
+                <div class="kpi-card">
+                    <h3>Average Call Duration</h3>
+                    <div class="kpi-value">3:15 min</div>
+                    <div class="kpi-trend neutral">─ 0.1% (vs. last month)</div>
+                </div>
+                <div class="kpi-card">
+                    <h3>Overall Customer Sentiment</h3>
+                    <div class="kpi-value">Positive</div>
+                    <div class="kpi-trend positive">▲ 2.1% (vs. last month)</div>
+                </div>
+                <div class="kpi-card">
+                    <h3>Upsell Success Rate</h3>
+                    <div class="kpi-value">18.3%</div>
+                    <div class="kpi-trend positive">▲ 1.5% (vs. last month)</div>
+                </div>
+            </div>
+
+            <h2>Performance Trends & Insights</h2>
+            <div class="chart-grid">
+                <div class="chart-placeholder">
+                    <span>Line Chart: Booking Conversion Trend</span>
+                    <p class="placeholder">Data Not Provided</p>
+                </div>
+                <div class="chart-placeholder">
+                    <span>Bar Chart: Common Inquiries Distribution</span>
+                    <p class="placeholder">Parking, Pool, Breakfast, Check-in/out</p>
+                </div>
+                <div class="chart-placeholder">
+                    <span>Pie Chart: Sentiment Breakdown</span>
+                    <p class="placeholder">Positive, Neutral, Negative</p>
+                </div>
+                <div class="chart-placeholder">
+                    <span>Bar Chart: Upsell Categories</span>
+                    <p class="placeholder">Room Upgrade, Late Checkout, Amenities</p>
+                </div>
+            </div>
+
+            <h2>Voice Agent Interaction Log (CRM-like)</h2>
+            <div class="crm-table-container">
+                <table class="crm-table">
+                    <thead>
+                        <tr>
+                            <th>Call ID</th>
+                            <th>Timestamp</th>
+                            <th>Customer</th>
+                            <th>Duration</th>
+                            <th>Sentiment</th>
+                            <th>Summary of Request</th>
+                            <th>Outcome</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr data-call-id="HVA-001">
+                            <td>HVA-001</td>
+                            <td>2023-11-29 10:05 AM</td>
+                            <td>CUST-7890</td>
+                            <td>4:20 min</td>
+                            <td class="sentiment-positive">Positive</td>
+                            <td>Inquiry about room availability for December, booked standard room.</td>
+                            <td class="outcome-confirmed">Booking Confirmed</td>
+                        </tr>
+                        <tr data-call-id="HVA-002">
+                            <td>HVA-002</td>
+                            <td>2023-11-29 10:15 AM</td>
+                            <td>CUST-7891</td>
+                            <td>2:50 min</td>
+                            <td class="sentiment-neutral">Neutral</td>
+                            <td>Question about pool hours and shuttle service.</td>
+                            <td class="outcome-inquiry">Inquiry Resolved</td>
+                        </tr>
+                        <tr data-call-id="HVA-003">
+                            <td>HVA-003</td>
+                            <td>2023-11-29 10:30 AM</td>
+                            <td>CUST-7892</td>
+                            <td>5:10 min</td>
+                            <td class="sentiment-positive">Positive</td>
+                            <td>Reservation modification, successfully upsold to suite.</td>
+                            <td class="outcome-confirmed">Booking Modified & Upsold</td>
+                        </tr>
+                        <tr data-call-id="HVA-004">
+                            <td>HVA-004</td>
+                            <td>2023-11-29 10:45 AM</td>
+                            <td>CUST-7893</td>
+                            <td>1:30 min</td>
+                            <td class="sentiment-negative">Negative</td>
+                            <td>Complaint about previous stay, escalated to manager.</td>
+                            <td class="outcome-escalated">Issue Escalated</td>
+                        </tr>
+                        <tr data-call-id="HVA-005">
+                            <td>HVA-005</td>
+                            <td>2023-11-29 11:00 AM</td>
+                            <td>CUST-7894</td>
+                            <td>3:05 min</td>
+                            <td class="sentiment-positive">Positive</td>
+                            <td>Inquiry about pet policy, booked pet-friendly room.</td>
+                            <td class="outcome-confirmed">Booking Confirmed</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!--
+        * Pizza Dashboard Page
+        *
+        * DevOps/UI Team Notes:
+        * - Displays key metrics (KPIs) relevant to pizza delivery operations.
+        * - Placeholder sections for various data visualizations (charts).
+        * - Includes a CRM-like table for voice agent interaction logs.
+        * - Uses grid layouts for KPIs and charts for responsive design.
+        *
+        * Functionality Requirements:
+        * - Display Order Accuracy, Average Order Value, Call-to-Order Time, Upsell Success Rate, Peak Call Times.
+        * - Placeholder charts for trends and distributions.
+        * - Date range filter (UI only).
+        * - Export button (UI only).
+        * - Detailed Voice Agent Interaction Log table: Sortable, filterable (UI indication), clickable rows to view `call-detail`.
+        -->
+        <section id="pizza-dashboard-page" class="dashboard-page hidden">
+            <h1>Pizza Delivery Voice Agent Dashboard</h1>
+
+            <div class="controls-row">
+                <label for="pizza-start-date">Date Range:</label>
+                <input type="date" id="pizza-start-date" value="2023-11-01">
+                <input type="date" id="pizza-end-date" value="2023-11-30">
+                <button class="btn">Apply Filter</button>
+                <button class="btn btn-secondary">Export Data</button>
+            </div>
+
+            <h2>Key Performance Indicators</h2>
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <h3>Order Accuracy</h3>
+                    <div class="kpi-value">98.1%</div>
+                    <div class="kpi-trend positive">▲ 0.5% (vs. last month)</div>
+                </div>
+                <div class="kpi-card">
+                    <h3>Average Order Value (AOV)</h3>
+                    <div class="kpi-value">$28.50</div>
+                    <div class="kpi-trend positive">▲ 1.2% (vs. last month)</div>
+                </div>
+                <div class="kpi-card">
+                    <h3>Average Call-to-Order Time</h3>
+                    <div class="kpi-value">2:10 min</div>
+                    <div class="kpi-trend negative">▼ 0.8% (vs. last month)</div>
+                </div>
+                <div class="kpi-card">
+                    <h3>Upsell Success Rate</h3>
+                    <div class="kpi-value">35.7%</div>
+                    <div class="kpi-trend positive">▲ 2.0% (vs. last month)</div>
+                </div>
+            </div>
+
+            <h2>Performance Trends & Insights</h2>
+            <div class="chart-grid">
+                <div class="chart-placeholder">
+                    <span>Line Chart: Daily Order Volume Trend</span>
+                    <p class="placeholder">Data Not Provided</p>
+                </div>
+                <div class="chart-placeholder">
+                    <span>Bar Chart: Peak Call Times (Hourly)</span>
+                    <p class="placeholder">Lunch, Dinner Rush</p>
+                </div>
+                <div class="chart-placeholder">
+                    <span>Pie Chart: Most Common Order Issues</span>
+                    <p class="placeholder">Incorrect topping, Late delivery, Wrong address</p>
+                </div>
+                <div class="chart-placeholder">
+                    <span>Bar Chart: Upsell Item Popularity</span>
+                    <p class="placeholder">Drinks, Sides, Desserts</p>
+                </div>
+            </div>
+
+            <h2>Voice Agent Interaction Log (CRM-like)</h2>
+            <div class="crm-table-container">
+                <table class="crm-table">
+                    <thead>
+                        <tr>
+                            <th>Call ID</th>
+                            <th>Timestamp</th>
+                            <th>Customer</th>
+                            <th>Duration</th>
+                            <th>Sentiment</th>
+                            <th>Summary of Request</th>
+                            <th>Outcome</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr data-call-id="PVA-001">
+                            <td>PVA-001</td>
+                            <td>2023-11-29 12:05 PM</td>
+                            <td>CUST-1001</td>
+                            <td>2:10 min</td>
+                            <td class="sentiment-positive">Positive</td>
+                            <td>Order for 2 large pizzas, successfully upsold drinks.</td>
+                            <td class="outcome-placed">Order Placed & Upsold</td>
+                        </tr>
+                        <tr data-call-id="PVA-002">
+                            <td>PVA-002</td>
+                            <td>2023-11-29 12:20 PM</td>
+                            <td>CUST-1002</td>
+                            <td>1:45 min</td>
+                            <td class="sentiment-neutral">Neutral</td>
+                            <td>Inquiry about delivery area, placed order.</td>
+                            <td class="outcome-placed">Order Placed</td>
+                        </tr>
+                        <tr data-call-id="PVA-003">
+                            <td>PVA-003</td>
+                            <td>2023-11-29 01:00 PM</td>
+                            <td>CUST-1003</td>
+                            <td>3:00 min</td>
+                            <td class="sentiment-negative">Negative</td>
+                            <td>Complaint about missing topping from previous order.</td>
+                            <td class="outcome-resolved">Credit Issued</td>
+                        </tr>
+                        <tr data-call-id="PVA-004">
+                            <td>PVA-004</td>
+                            <td>2023-11-29 01:30 PM</td>
+                            <td>CUST-1004</td>
+                            <td>1:55 min</td>
+                            <td class="sentiment-positive">Positive</td>
+                            <td>Placed a complex custom order.</td>
+                            <td class="outcome-placed">Order Placed</td>
+                        </tr>
+                        <tr data-call-id="PVA-005">
+                            <td>PVA-005</td>
+                            <td>2023-11-29 02:00 PM</td>
+                            <td>CUST-1005</td>
+                            <td>0:45 min</td>
+                            <td class="sentiment-neutral">Neutral</td>
+                            <td>Called to check on order status.</td>
+                            <td class="outcome-inquiry">Inquiry Resolved</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!--
+        * Call Detail Page
+        *
+        * DevOps/UI Team Notes:
+        * - Simulates a detailed view for a selected call.
+        * - Includes a "Back to Dashboard" button.
+        * - Placeholder for full call transcript.
+        *
+        * Functionality Requirements:
+        * - Display detailed information for a specific call (Call ID, Customer, Timestamp, Duration, Sentiment, Outcome, Summary).
+        * - Placeholder for a full transcript or detailed notes.
+        * - Button to return to the active dashboard.
+        -->
+        <section id="call-detail-page" class="dashboard-page hidden">
+            <h2>Call Detail: <span id="detail-call-id">Not Selected</span></h2>
+            <div class="detail-item"><strong>Customer ID:</strong> <span id="detail-customer-id">Not Provided</span></div>
+            <div class="detail-item"><strong>Timestamp:</strong> <span id="detail-timestamp">Not Provided</span></div>
+            <div class="detail-item"><strong>Duration:</strong> <span id="detail-duration">Not Provided</span></div>
+            <div class="detail-item"><strong>Sentiment:</strong> <span id="detail-sentiment">Not Provided</span></div>
+            <div class="detail-item"><strong>Summary:</strong> <span id="detail-summary">Not Provided</span></div>
+            <div class="detail-item"><strong>Outcome:</strong> <span id="detail-outcome">Not Provided</span></div>
+
+            <h3>Full Transcript / Detailed Notes</h3>
+            <div class="transcript">
+                <p><strong>[Agent]:</strong> Thank you for calling [Business Name], how may I help you today?</p>
+                <p><strong>[Customer]:</strong> Yes, I'd like to...</p>
+                <p class="placeholder">Full transcript or detailed notes of the conversation would appear here. This section is dynamic and would be populated based on the selected call from the table.</p>
+                <p class="placeholder">For prototyping purposes, this is a static placeholder text.</p>
+            </div>
+            <button class="btn" id="back-to-dashboard-btn" style="margin-top: 2rem;">Back to Dashboard</button>
+        </section>
+    </main>
+
+    <!--
+    * Footer Component
+    *
+    * DevOps/UI Team Notes:
+    * - Standard footer with copyright and navigation links.
+    * - Positioned at the bottom of the page.
+    *
+    * Functionality Requirements:
+    * - Display copyright information.
+    * - Links to Support, Documentation, and Contact (placeholders).
+    -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2023 Business Intelligence Dashboards. All rights reserved.</p>
+            <nav class="footer-nav">
+                <a href="#">Support</a> | <a href="#">Documentation</a> | <a href="#">Contact</a>
+            </nav>
+        </div>
+    </footer>
+
+    <script>
+        /*
+        * JavaScript for Business Intelligence Dashboards Interactions
+        *
+        * DevOps/UI Team Notes:
+        * - Manages visibility of dashboard "pages" within a single HTML file.
+        * - Handles hamburger menu toggling for mobile navigation.
+        * - Simulates call detail view population on table row click.
+        * - Uses vanilla JavaScript; no external libraries or frameworks.
+        *
+        * Functionality Requirements:
+        * - `showPage(pageId)`: Function to hide all dashboard sections and show the specified one.
+        * - Navigation links: On click, switch active dashboard view.
+        * - Hamburger menu: Toggle visibility of `.nav-links` on mobile.
+        * - CRM table rows: On click, populate and show the `call-detail-page` with placeholder data.
+        * - "Back to Dashboard" button: Return to the previously active dashboard.
+        */
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const navLinks = document.querySelectorAll('.main-nav .nav-links a');
+            const dashboardPages = document.querySelectorAll('.dashboard-page');
+            const hamburgerMenu = document.querySelector('.hamburger-menu');
+            const mobileNavList = document.querySelector('.main-nav .nav-links');
+            const crmTables = document.querySelectorAll('.crm-table');
+            const callDetailPage = document.getElementById('call-detail-page');
+            const backToDashboardBtn = document.getElementById('back-to-dashboard-btn');
+
+            let currentPageId = 'hotel-dashboard-page'; // Default active page
+
+            // Function to show a specific page and hide others
+            function showPage(pageId) {
+                dashboardPages.forEach(page => {
+                    page.classList.remove('active');
+                });
+                document.getElementById(pageId).classList.add('active');
+                currentPageId = pageId; // Update current page
+            }
+
+            // Function to populate and show call detail page
+            function showCallDetail(callData) {
+                document.getElementById('detail-call-id').textContent = callData.callId;
+                document.getElementById('detail-customer-id').textContent = callData.customer;
+                document.getElementById('detail-timestamp').textContent = callData.timestamp;
+                document.getElementById('detail-duration').textContent = callData.duration;
+                document.getElementById('detail-sentiment').textContent = callData.sentiment;
+                // Update sentiment class
+                document.getElementById('detail-sentiment').className = `sentiment-${callData.sentiment.toLowerCase()}`;
+                document.getElementById('detail-summary').textContent = callData.summary;
+                document.getElementById('detail-outcome').textContent = callData.outcome;
+                // Update outcome class (simplified for general categories like confirmed, placed, resolved)
+                const outcomeClass = callData.outcome.split(' ')[0].toLowerCase();
+                document.getElementById('detail-outcome').className = `outcome-${outcomeClass}`;
+
+                showPage('call-detail-page'); // Show the detail page
+                if (mobileNavList.classList.contains('show')) {
+                    mobileNavList.classList.remove('show'); // Hide nav if open
+                }
+            }
+
+            // Event listener for navigation links
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetPage = e.target.dataset.page + '-dashboard-page';
+
+                    // Remove active class from all nav links
+                    navLinks.forEach(nav => nav.classList.remove('active'));
+                    // Add active class to the clicked link
+                    e.target.classList.add('active');
+
+                    showPage(targetPage);
+
+                    // Close mobile nav if open
+                    if (mobileNavList.classList.contains('show')) {
+                        mobileNavList.classList.remove('show');
+                    }
+                });
+            });
+
+            // Event listener for hamburger menu
+            hamburgerMenu.addEventListener('click', () => {
+                mobileNavList.classList.toggle('show');
+            });
+
+            // Event listeners for CRM table rows
+            crmTables.forEach(table => {
+                table.addEventListener('click', (e) => {
+                    const row = e.target.closest('tr[data-call-id]');
+                    if (row) {
+                        const callData = {
+                            callId: row.children[0].textContent,
+                            timestamp: row.children[1].textContent,
+                            customer: row.children[2].textContent,
+                            duration: row.children[3].textContent,
+                            sentiment: row.children[4].textContent,
+                            summary: row.children[5].textContent,
+                            outcome: row.children[6].textContent
+                        };
+                        showCallDetail(callData);
+                    }
+                });
+            });
+
+            // Event listener for "Back to Dashboard" button
+            backToDashboardBtn.addEventListener('click', () => {
+                showPage(currentPageId); // Go back to the dashboard that was active
+            });
+
+            // Initialize: Set the hotel dashboard as active on load and mark its nav link
+            showPage('hotel-dashboard-page');
+            navLinks.forEach(link => {
+                if (link.dataset.page === 'hotel') {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+```
